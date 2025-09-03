@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户信息收集与抽奖系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: #4a6bdf;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-container {
+            transition: all 0.5s ease;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: #4a6bdf;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(74, 107, 223, 0.2);
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .btn {
+            background: #4a6bdf;
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            background: #3a5bd0;
+        }
+        
+        .lottery-container {
+            text-align: center;
+            display: none;
+        }
+        
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 30px;
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+            transform: rotate(0deg);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .wheel-item {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .wheel-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 40px;
+            background: #e74c3c;
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 10;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .result h3 {
+            color: #4a6bdf;
+            margin-bottom: 10px;
+        }
+        
+        .result p {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        
+        .prize-image {
+            width: 120px;
+            height: 120px;
+            margin: 15px auto;
+            border-radius: 10px;
+            background: #eaeaea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+        
+        @media (max-width: 600px) {
+            .header {
+                padding: 20px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .wheel-container {
+                width: 250px;
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>用户信息收集与抽奖</h1>
+            <p>填写基本信息，参与幸运抽奖活动</p>
+        </div>
+        
+        <div class="content">
+            <div class="form-container" id="formContainer">
+                <div class="form-group">
+                    <label for="name">姓名</label>
+                    <input type="text" id="name" placeholder="请输入您的姓名">
+                    <div class="error" id="nameError">请输入有效的姓名</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">电子邮箱</label>
+                    <input type="email" id="email" placeholder="请输入您的邮箱">
+                    <div class="error" id="emailError">请输入有效的邮箱地址</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">手机号码</label>
+                    <input type="tel" id="phone" placeholder="请输入您的手机号码">
+                    <div class="error" id="phoneError">请输入有效的手机号码</div>
+                </div>
+                
+                <button class="btn" id="submitBtn">提交并抽奖</button>
+            </div>
+            
+            <div class="lottery-container" id="lotteryContainer">
+                <h2>幸运抽奖</h2>
+                <p>点击下方按钮开始抽奖</p>
+                
+                <div class="wheel-container">
+                    <div class="wheel" id="wheel">
+                        <!-- 转盘项由JS生成 -->
+                    </div>
+                    <div class="wheel-pointer"></div>
+                </div>
+                
+                <button class="btn" id="spinBtn">开始抽奖</button>
+                
+                <div class="result" id="result">
+                    <h3>恭喜您中奖了！</h3>
+                    <p>您获得了：<span id="prizeName">一等奖</span></p>
+                    <div class="prize-image" id="prizeImage">🎁</div>
+                    <p>请联系客服领取奖品</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 表单元素
+            const formContainer = document.getElementById('formContainer');
+            const nameInput = document.getElementById('name');
+            const emailInput = document.getElementById('email');
+            const phoneInput = document.getElementById('phone');
+            const nameError = document.getElementById('nameError');
+            const emailError = document.getElementById('emailError');
+            const phoneError = document.getElementById('phoneError');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            // 抽奖元素
+            const lotteryContainer = document.getElementById('lotteryContainer');
+            const wheel = document.getElementById('wheel');
+            const spinBtn = document.getElementById('spinBtn');
+            const result = document.getElementById('result');
+            const prizeName = document.getElementById('prizeName');
+            const prizeImage = document.getElementById('prizeImage');
+            
+            // 奖品列表
+            const prizes = [
+                { name: "一等奖：iPhone 15", color: "#FF9F40", icon: "📱" },
+                { name: "二等奖：AirPods", color: "#4CD964", icon: "🎧" },
+                { name: "三等奖：100元券", color: "#5AC8FA", icon: "💰" },
+                { name: "四等奖：50元券", color: "#FFCC00", icon: "💵" },
+                { name: "五等奖：谢谢参与", color: "#FF3B30", icon: "🙏" },
+                { name: "六等奖：10元券", color: "#AF52DE", icon: "🎫" }
+            ];
+            
+            // 创建转盘
+            function createWheel() {
+                wheel.innerHTML = '';
+                const angle = 360 / prizes.length;
+                
+                prizes.forEach((prize, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'wheel-item';
+                    item.style.transform = `rotate(${index * angle}deg)`;
+                    item.style.background = prize.color;
+                    
+                    const text = document.createElement('div');
+                    text.textContent = prize.name.split('：')[0];
+                    text.style.transform = `rotate(${angle/2}deg)`;
+                    text.style.fontSize = '14px';
+                    
+                    item.appendChild(text);
+                    wheel.appendChild(item);
+                });
+            }
+            
+            // 验证表单
+            function validateForm() {
+                let isValid = true;
+                
+                // 验证姓名
+                if (!nameInput.value.trim()) {
+                    nameError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    nameError.style.display = 'none';
+                }
+                
+                // 验证邮箱
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(emailInput.value)) {
+                    emailError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    emailError.style.display = 'none';
+                }
+                
+                // 验证手机号
+                const phoneRegex = /^1[3-9]\d{9}$/;
+                if (!phoneRegex.test(phoneInput.value)) {
+                    phoneError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    phoneError.style.display = 'none';
+                }
+                
+                return isValid;
+            }
+            
+            // 提交表单
+            submitBtn.addEventListener('click', function() {
+                if (validateForm()) {
+                    // 显示加载效果
+                    submitBtn.textContent = '提交中...';
+                    submitBtn.disabled = true;
+                    
+                    // 模拟提交到服务器
+                    setTimeout(() => {
+                        // 隐藏表单，显示抽奖
+                        formContainer.style.display = 'none';
+                        lotteryContainer.style.display = 'block';
+                        createWheel();
+                    }, 1500);
+                }
+            });
+            
+            // 开始抽奖
+            spinBtn.addEventListener('click', function() {
+                // 禁用按钮防止重复点击
+                spinBtn.disabled = true;
+                spinBtn.textContent = '抽奖中...';
+                
+                // 随机选择一个奖品（实际应用中应由服务器决定）
+                const randomPrizeIndex = Math.floor(Math.random() * prizes.length);
+                const selectedPrize = prizes[randomPrizeIndex];
+                
+                // 计算旋转角度（转5圈加上选中的奖品位置）
+                const angle = 360 * 5 + (360 - (360 / prizes.length) * randomPrizeIndex);
+                
+                // 旋转转盘
+                wheel.style.transform = `rotate(${angle}deg)`;
+                
+                // 显示结果
+                setTimeout(() => {
+                    prizeName.textContent = selectedPrize.name;
+                    prizeImage.textContent = selectedPrize.icon;
+                    result.style.display = 'block';
+                    
+                    // 重置按钮
+                    spinBtn.disabled = false;
+                    spinBtn.textContent = '再次抽奖';
+                }, 4000);
+            });
+            
+            // 初始化转盘（隐藏状态）
+            createWheel();
+        });
+    </script>
+</body>
+</html>
